@@ -1,5 +1,6 @@
 package com.example.nexum_cliente.ui.presenter.job_applications
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -95,8 +96,9 @@ private fun JobApplicationsScreenContent(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.White,
-                    titleContentColor = Color.Black
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    titleContentColor = MaterialTheme.colorScheme.onSurface,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onSurface
                 )
             )
         },
@@ -181,10 +183,11 @@ private fun JobApplicationsScreenContent(
     }
 }
 
-/* ── Preview ── */
+/* ── Previews ── */
 
 @Composable
-@Preview(showBackground = true)
+@Preview(name = "Populated - Light", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Populated - Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 private fun JobApplicationsScreenContentPreview() {
     Nexum_clienteTheme {
         JobApplicationsScreenContent(
@@ -228,7 +231,8 @@ private fun JobApplicationsScreenContentPreview() {
 }
 
 @Composable
-@Preview(showBackground = true, name = "Empty State")
+@Preview(name = "Empty - Light", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Empty - Dark", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
 private fun JobApplicationsScreenEmptyPreview() {
     Nexum_clienteTheme {
         JobApplicationsScreenContent(
