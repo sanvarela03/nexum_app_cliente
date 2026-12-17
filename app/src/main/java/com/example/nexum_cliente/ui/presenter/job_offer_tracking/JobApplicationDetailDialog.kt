@@ -2,6 +2,7 @@ package com.example.nexum_cliente.ui.presenter.job_offer_tracking
 
 import android.os.Build
 import androidx.annotation.RequiresApi
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -49,6 +50,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -111,6 +113,25 @@ fun JobApplicationDetailDialog(
         }
     }
 
+    val colorScheme = MaterialTheme.colorScheme
+    val isDark = colorScheme.background.luminance() < 0.5f
+    val dialogContainer = if (isDark) colorScheme.surface else Color.White
+    val cardContainer = if (isDark) colorScheme.surfaceContainerLow else Color.White
+    val innerSurfaceColor = if (isDark) colorScheme.surfaceContainer else Color(0xFFF8FAFC)
+    val quoteSurfaceColor = if (isDark) colorScheme.surfaceContainerHigh else Color(0xFFF1F5F9)
+    val dividerColor = if (isDark) colorScheme.outlineVariant.copy(alpha = 0.5f) else Color(0xFFF1F5F9)
+    val innerDividerColor = if (isDark) colorScheme.outlineVariant.copy(alpha = 0.5f) else Color(0xFFE2E8F0)
+    val primaryTextColor = colorScheme.onSurface
+    val secondaryTextColor = colorScheme.onSurfaceVariant
+    val accentGreen = if (isDark) Color(0xFF4ADE80) else Color(0xFF009963)
+    val greenSurfaceBg = if (isDark) Color(0xFF0D2818) else Color(0xFFE8F5E9)
+    val greenMeetingLabel = if (isDark) Color(0xFF86EFAC) else Color(0xFF00794F)
+    val greenMeetingValue = if (isDark) Color(0xFFDCFCE7) else Color(0xFF1B5E20)
+    val totalBannerBg = if (isDark) Color(0xFF0D2818) else Color(0xFFF0FDF4)
+    val totalBannerBorder = if (isDark) Color(0xFF1E5631) else Color(0xFFBBF7D0)
+    val totalTitleColor = if (isDark) Color(0xFF86EFAC) else Color(0xFF166534)
+    val totalValueColor = if (isDark) Color(0xFF4ADE80) else Color(0xFF15803D)
+
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(
@@ -124,8 +145,9 @@ fun JobApplicationDetailDialog(
                 .fillMaxWidth(0.94f)
                 .heightIn(max = 680.dp),
             shape = RoundedCornerShape(24.dp),
-            color = Color.White,
-            tonalElevation = 6.dp
+            color = dialogContainer,
+            tonalElevation = 0.dp,
+            border = if (isDark) BorderStroke(1.dp, colorScheme.outlineVariant.copy(alpha = 0.6f)) else null
         ) {
             Column(
                 modifier = Modifier
@@ -143,12 +165,12 @@ fun JobApplicationDetailDialog(
                             text = "Detalle de la Propuesta",
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF1E293B)
+                            color = primaryTextColor
                         )
                         Text(
                             text = "Cotización para oferta #${jobOffer?.id ?: application.jobOfferId}",
                             fontSize = 12.sp,
-                            color = Color.Gray
+                            color = secondaryTextColor
                         )
                     }
 
@@ -156,19 +178,19 @@ fun JobApplicationDetailDialog(
                         onClick = onDismiss,
                         modifier = Modifier
                             .size(36.dp)
-                            .background(Color(0xFFF1F5F9), CircleShape)
+                            .background(quoteSurfaceColor, CircleShape)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Close,
                             contentDescription = "Cerrar",
-                            tint = Color(0xFF475569),
+                            tint = secondaryTextColor,
                             modifier = Modifier.size(20.dp)
                         )
                     }
                 }
 
                 Spacer(modifier = Modifier.height(14.dp))
-                HorizontalDivider(color = Color(0xFFF1F5F9))
+                HorizontalDivider(color = dividerColor)
                 Spacer(modifier = Modifier.height(10.dp))
 
                 // Contenido Scrollable
@@ -182,7 +204,7 @@ fun JobApplicationDetailDialog(
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
-                        color = Color(0xFFF8FAFC)
+                        color = innerSurfaceColor
                     ) {
                         Column(
                             modifier = Modifier.padding(14.dp),
@@ -208,7 +230,7 @@ fun JobApplicationDetailDialog(
                                         text = application.workerName.ifEmpty { "Trabajador" },
                                         fontSize = 18.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color(0xFF1E293B)
+                                        color = primaryTextColor
                                     )
 
                                     Spacer(modifier = Modifier.height(2.dp))
@@ -229,18 +251,18 @@ fun JobApplicationDetailDialog(
                                                 text = String.format(Locale.US, "%.1f", application.workerAverageRating),
                                                 fontWeight = FontWeight.Bold,
                                                 fontSize = 13.sp,
-                                                color = Color(0xFF1E293B)
+                                                color = primaryTextColor
                                             )
                                             Text(
                                                 text = "(${application.workerTotalReviews} opiniones)",
                                                 fontSize = 12.sp,
-                                                color = Color.Gray
+                                                color = secondaryTextColor
                                             )
                                         } else {
                                             Text(
                                                 text = "Nuevo en Nexum",
                                                 fontSize = 12.sp,
-                                                color = Color(0xFF64748B),
+                                                color = secondaryTextColor,
                                                 fontWeight = FontWeight.Medium
                                             )
                                         }
@@ -257,13 +279,13 @@ fun JobApplicationDetailDialog(
                                             Icon(
                                                 imageVector = Icons.Default.LocationOn,
                                                 contentDescription = null,
-                                                tint = Color(0xFF009963),
+                                                tint = accentGreen,
                                                 modifier = Modifier.size(14.dp)
                                             )
                                             Text(
                                                 text = "A ${application.distanceInMeters} de tu ubicación",
                                                 fontSize = 12.sp,
-                                                color = Color(0xFF475569)
+                                                color = secondaryTextColor
                                             )
                                         }
                                     }
@@ -273,7 +295,7 @@ fun JobApplicationDetailDialog(
                             // Biografía del trabajador
                             val bioText = application.workerBio.takeIf { it.isNotBlank() && it != "null" }
                             if (bioText != null) {
-                                HorizontalDivider(color = Color(0xFFE2E8F0))
+                                HorizontalDivider(color = innerDividerColor)
                                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
@@ -282,20 +304,20 @@ fun JobApplicationDetailDialog(
                                         Icon(
                                             imageVector = Icons.Default.Person,
                                             contentDescription = null,
-                                            tint = Color(0xFF009963),
+                                            tint = accentGreen,
                                             modifier = Modifier.size(15.dp)
                                         )
                                         Text(
                                             text = "Perfil del trabajador",
                                             fontWeight = FontWeight.SemiBold,
                                             fontSize = 13.sp,
-                                            color = Color(0xFF1E293B)
+                                            color = primaryTextColor
                                         )
                                     }
                                     Text(
                                         text = bioText,
                                         fontSize = 13.sp,
-                                        color = Color(0xFF475569),
+                                        color = secondaryTextColor,
                                         lineHeight = 18.sp
                                     )
                                 }
@@ -307,7 +329,8 @@ fun JobApplicationDetailDialog(
                     OutlinedCard(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.outlinedCardColors(containerColor = Color.White)
+                        colors = CardDefaults.outlinedCardColors(containerColor = cardContainer),
+                        border = BorderStroke(1.dp, colorScheme.outlineVariant)
                     ) {
                         Column(
                             modifier = Modifier.padding(14.dp),
@@ -317,13 +340,13 @@ fun JobApplicationDetailDialog(
                                 text = "Condiciones de la Oferta",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 15.sp,
-                                color = Color(0xFF1E293B)
+                                color = primaryTextColor
                             )
 
                             // Mensaje de la propuesta
                             if (application.proposalText.isNotBlank()) {
                                 Surface(
-                                    color = Color(0xFFF1F5F9),
+                                    color = quoteSurfaceColor,
                                     shape = RoundedCornerShape(10.dp),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
@@ -334,7 +357,7 @@ fun JobApplicationDetailDialog(
                                         Icon(
                                             imageVector = Icons.Default.FormatQuote,
                                             contentDescription = null,
-                                            tint = Color(0xFF009963),
+                                            tint = accentGreen,
                                             modifier = Modifier.size(18.dp)
                                         )
                                         Column {
@@ -342,12 +365,12 @@ fun JobApplicationDetailDialog(
                                                 text = "Mensaje del trabajador:",
                                                 fontWeight = FontWeight.SemiBold,
                                                 fontSize = 12.sp,
-                                                color = Color(0xFF334155)
+                                                color = primaryTextColor
                                             )
                                             Text(
                                                 text = application.proposalText,
                                                 fontSize = 13.sp,
-                                                color = Color(0xFF475569)
+                                                color = secondaryTextColor
                                             )
                                         }
                                     }
@@ -356,7 +379,7 @@ fun JobApplicationDetailDialog(
 
                             // Fecha de encuentro
                             Surface(
-                                color = Color(0xFFE8F5E9),
+                                color = greenSurfaceBg,
                                 shape = RoundedCornerShape(10.dp),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
@@ -368,7 +391,7 @@ fun JobApplicationDetailDialog(
                                     Icon(
                                         imageVector = Icons.Default.CalendarMonth,
                                         contentDescription = "Fecha de encuentro",
-                                        tint = Color(0xFF009963),
+                                        tint = accentGreen,
                                         modifier = Modifier.size(20.dp)
                                     )
                                     Column {
@@ -376,13 +399,13 @@ fun JobApplicationDetailDialog(
                                             text = "Fecha y hora de encuentro / trabajo",
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.Medium,
-                                            color = Color(0xFF00794F)
+                                            color = greenMeetingLabel
                                         )
                                         Text(
                                             text = meetingDateText,
                                             fontSize = 13.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = Color(0xFF1B5E20)
+                                            color = greenMeetingValue
                                         )
                                     }
                                 }
@@ -394,7 +417,8 @@ fun JobApplicationDetailDialog(
                     OutlinedCard(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.outlinedCardColors(containerColor = Color.White)
+                        colors = CardDefaults.outlinedCardColors(containerColor = cardContainer),
+                        border = BorderStroke(1.dp, colorScheme.outlineVariant)
                     ) {
                         Column(
                             modifier = Modifier.padding(14.dp),
@@ -404,7 +428,7 @@ fun JobApplicationDetailDialog(
                                 text = "Desglose Económico",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 15.sp,
-                                color = Color(0xFF1E293B)
+                                color = primaryTextColor
                             )
 
                             // Mano de Obra
@@ -420,25 +444,25 @@ fun JobApplicationDetailDialog(
                                     Icon(
                                         imageVector = Icons.Default.Handyman,
                                         contentDescription = null,
-                                        tint = Color(0xFF009963),
+                                        tint = accentGreen,
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Text(
                                         text = "Mano de Obra",
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.Medium,
-                                        color = Color(0xFF334155)
+                                        color = secondaryTextColor
                                     )
                                 }
                                 Text(
                                     text = currencyFormat.format(application.laborCost),
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF1E293B)
+                                    color = primaryTextColor
                                 )
                             }
 
-                            HorizontalDivider(color = Color(0xFFF1F5F9))
+                            HorizontalDivider(color = dividerColor)
 
                             // Materiales
                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -454,21 +478,21 @@ fun JobApplicationDetailDialog(
                                         Icon(
                                             imageVector = Icons.Default.Build,
                                             contentDescription = null,
-                                            tint = Color(0xFF009963),
+                                            tint = accentGreen,
                                             modifier = Modifier.size(18.dp)
                                         )
                                         Text(
                                             text = "Materiales",
                                             fontSize = 14.sp,
                                             fontWeight = FontWeight.Medium,
-                                            color = Color(0xFF334155)
+                                            color = secondaryTextColor
                                         )
                                     }
                                     Text(
                                         text = currencyFormat.format(application.materialsCost),
                                         fontSize = 15.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (application.materialsCost > 0) Color(0xFF1E293B) else Color.Gray
+                                        color = if (application.materialsCost > 0) primaryTextColor else secondaryTextColor
                                     )
                                 }
 
@@ -488,7 +512,7 @@ fun JobApplicationDetailDialog(
                                     Text(
                                         text = "No incluye compra de materiales (el cliente los suministra o no se requieren).",
                                         fontSize = 12.sp,
-                                        color = Color.Gray,
+                                        color = secondaryTextColor,
                                         modifier = Modifier.padding(start = 24.dp)
                                     )
                                 }
@@ -500,8 +524,8 @@ fun JobApplicationDetailDialog(
                             Surface(
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(12.dp),
-                                color = Color(0xFFF0FDF4),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFBBF7D0))
+                                color = totalBannerBg,
+                                border = BorderStroke(1.dp, totalBannerBorder)
                             ) {
                                 Row(
                                     modifier = Modifier
@@ -515,19 +539,19 @@ fun JobApplicationDetailDialog(
                                             text = "TOTAL COTIZADO",
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.SemiBold,
-                                            color = Color(0xFF166534)
+                                            color = totalTitleColor
                                         )
                                         Text(
                                             text = "Mano de obra + materiales",
                                             fontSize = 11.sp,
-                                            color = Color(0xFF15803D)
+                                            color = totalValueColor
                                         )
                                     }
                                     Text(
                                         text = currencyFormat.format(application.totalCost),
                                         fontSize = 20.sp,
                                         fontWeight = FontWeight.ExtraBold,
-                                        color = Color(0xFF15803D)
+                                        color = totalValueColor
                                     )
                                 }
                             }
@@ -538,7 +562,8 @@ fun JobApplicationDetailDialog(
                     OutlinedCard(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.outlinedCardColors(containerColor = Color.White)
+                        colors = CardDefaults.outlinedCardColors(containerColor = cardContainer),
+                        border = BorderStroke(1.dp, colorScheme.outlineVariant)
                     ) {
                         Column(
                             modifier = Modifier.padding(14.dp),
@@ -553,7 +578,7 @@ fun JobApplicationDetailDialog(
                                     text = "Reseñas y Reputación",
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 15.sp,
-                                    color = Color(0xFF1E293B)
+                                    color = primaryTextColor
                                 )
 
                                 if (application.workerTotalReviews > 0) {
@@ -571,7 +596,7 @@ fun JobApplicationDetailDialog(
                                             text = "${application.workerAverageRating} (${application.workerTotalReviews})",
                                             fontSize = 13.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = Color(0xFF1E293B)
+                                            color = primaryTextColor
                                         )
                                     }
                                 }
@@ -589,13 +614,13 @@ fun JobApplicationDetailDialog(
                                         CircularProgressIndicator(
                                             modifier = Modifier.size(16.dp),
                                             strokeWidth = 2.dp,
-                                            color = Color(0xFF009963)
+                                            color = accentGreen
                                         )
                                         Spacer(modifier = Modifier.width(8.dp))
                                         Text(
                                             text = "Consultando opiniones de clientes...",
                                             fontSize = 12.sp,
-                                            color = Color.Gray
+                                            color = secondaryTextColor
                                         )
                                     }
                                 }
@@ -610,14 +635,14 @@ fun JobApplicationDetailDialog(
                                     Text(
                                         text = "El trabajador cuenta con ${application.workerTotalReviews} calificaciones con un promedio de ${application.workerAverageRating} estrellas en trabajos finalizados.",
                                         fontSize = 12.sp,
-                                        color = Color(0xFF475569)
+                                        color = secondaryTextColor
                                     )
                                 }
                                 else -> {
                                     Text(
                                         text = "Este trabajador aún no tiene reseñas públicas en la plataforma.",
                                         fontSize = 12.sp,
-                                        color = Color.Gray
+                                        color = secondaryTextColor
                                     )
                                 }
                             }
@@ -635,20 +660,20 @@ fun JobApplicationDetailDialog(
                         Icon(
                             imageVector = Icons.Default.Security,
                             contentDescription = null,
-                            tint = Color(0xFF009963),
+                            tint = accentGreen,
                             modifier = Modifier.size(18.dp)
                         )
                         Text(
                             text = "Garantía Nexum: Tu dinero queda en custodia segura hasta que confirmes la realización del trabajo.",
                             fontSize = 11.sp,
-                            color = Color(0xFF64748B),
+                            color = secondaryTextColor,
                             lineHeight = 15.sp
                         )
                     }
                 }
 
                 Spacer(modifier = Modifier.height(14.dp))
-                HorizontalDivider(color = Color(0xFFF1F5F9))
+                HorizontalDivider(color = dividerColor)
                 Spacer(modifier = Modifier.height(12.dp))
 
                 // BOTÓN DE ACCIÓN INFERIOR
@@ -656,7 +681,7 @@ fun JobApplicationDetailDialog(
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
-                        color = Color(0xFFE8F5E9)
+                        color = greenSurfaceBg
                     ) {
                         Row(
                             modifier = Modifier
@@ -668,7 +693,7 @@ fun JobApplicationDetailDialog(
                             Icon(
                                 imageVector = Icons.Default.CheckCircle,
                                 contentDescription = null,
-                                tint = Color(0xFF009963),
+                                tint = accentGreen,
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
@@ -676,7 +701,7 @@ fun JobApplicationDetailDialog(
                                 text = "Propuesta Asignada a este Servicio",
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF009963)
+                                color = accentGreen
                             )
                         }
                     }
@@ -712,8 +737,12 @@ private fun MaterialRowItem(
     item: MaterialItem,
     currencyFormat: NumberFormat
 ) {
+    val colorScheme = MaterialTheme.colorScheme
+    val isDark = colorScheme.background.luminance() < 0.5f
+    val accentGreen = if (isDark) Color(0xFF4ADE80) else Color(0xFF009963)
+
     Surface(
-        color = Color(0xFFF8FAFC),
+        color = if (isDark) colorScheme.surfaceContainer else Color(0xFFF8FAFC),
         shape = RoundedCornerShape(8.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -733,17 +762,17 @@ private fun MaterialRowItem(
                         text = item.name.ifBlank { "Material" }.capitalizeFirstLetter(),
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = Color(0xFF1E293B)
+                        color = colorScheme.onSurface
                     )
                     if (item.type.isNotBlank()) {
                         Surface(
-                            color = Color(0xFFE2E8F0),
+                            color = if (isDark) colorScheme.surfaceVariant else Color(0xFFE2E8F0),
                             shape = RoundedCornerShape(4.dp)
                         ) {
                             Text(
                                 text = item.type,
                                 fontSize = 10.sp,
-                                color = Color(0xFF475569),
+                                color = colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
                             )
                         }
@@ -752,7 +781,7 @@ private fun MaterialRowItem(
                 Text(
                     text = "${item.quantity} und x ${currencyFormat.format(item.unitPrice)}",
                     fontSize = 11.sp,
-                    color = Color.Gray
+                    color = colorScheme.onSurfaceVariant
                 )
             }
 
@@ -760,7 +789,7 @@ private fun MaterialRowItem(
                 text = currencyFormat.format(item.subtotal),
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color(0xFF009963)
+                color = accentGreen
             )
         }
     }
@@ -768,8 +797,11 @@ private fun MaterialRowItem(
 
 @Composable
 private fun ReviewItemRow(review: ReviewRes) {
+    val colorScheme = MaterialTheme.colorScheme
+    val isDark = colorScheme.background.luminance() < 0.5f
+
     Surface(
-        color = Color(0xFFF8FAFC),
+        color = if (isDark) colorScheme.surfaceContainer else Color(0xFFF8FAFC),
         shape = RoundedCornerShape(8.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -788,7 +820,7 @@ private fun ReviewItemRow(review: ReviewRes) {
                     text = review.reviewerUsername ?: "Cliente verificado",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color(0xFF1E293B)
+                    color = colorScheme.onSurface
                 )
 
                 Row(
@@ -810,7 +842,7 @@ private fun ReviewItemRow(review: ReviewRes) {
                 Text(
                     text = review.comment,
                     fontSize = 12.sp,
-                    color = Color(0xFF475569),
+                    color = colorScheme.onSurfaceVariant,
                     lineHeight = 16.sp
                 )
             }

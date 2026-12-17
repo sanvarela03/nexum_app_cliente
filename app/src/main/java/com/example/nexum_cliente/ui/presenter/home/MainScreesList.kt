@@ -14,7 +14,7 @@ import com.example.nexum_cliente.ui.navigation.rutes.JobOfferRoutes
 
 val MAIN_SCREENS = listOf(
     HomeRoutes.CategoriesScreen,
-    HomeRoutes.RequestsScreen,
+    HomeRoutes.RequestsScreen(),
     HomeRoutes.WalletScreen,
     HomeRoutes.NotificationsScreen,
     HomeRoutes.ConversationsScreen

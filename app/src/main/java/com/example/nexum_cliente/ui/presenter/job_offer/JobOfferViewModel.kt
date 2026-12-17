@@ -362,6 +362,8 @@ class JobOfferViewModel @Inject constructor(
 
     @RequiresApi(Build.VERSION_CODES.O)
     private fun submitJobOffer() {
+        if (_state.value.isLoading) return
+        _state.update { it.copy(isLoading = true, isJobOfferSubmitted = false, errorMessage = "") }
         viewModelScope.launch {
             Log.d("JobOfferViewModel", "Requested date: ${_state.value.requestedDate}")
             Log.d("JobOfferViewModel", "Requested time: ${_state.value.requestedTime}")

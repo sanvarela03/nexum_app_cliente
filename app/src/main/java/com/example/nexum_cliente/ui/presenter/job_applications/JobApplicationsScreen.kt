@@ -1,6 +1,7 @@
 package com.example.nexum_cliente.ui.presenter.job_applications
 
 import android.content.res.Configuration
+import android.os.Build
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -35,6 +36,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.nexum_cliente.domain.model.JobApplication
+import com.example.nexum_cliente.ui.presenter.job_offer_tracking.JobApplicationDetailDialog
 import com.example.nexum_cliente.ui.theme.Nexum_clienteTheme
 
 /**
@@ -58,6 +60,8 @@ fun JobApplicationsScreen(
     JobApplicationsScreenContent(
         state = state,
         onNavigateBack = onNavigateBack,
+        onSelectApplication = viewModel::onSelectApplication,
+        onDismissApplicationDetail = viewModel::onDismissApplicationDetail,
         onAcceptApplication = { application ->
             val id = application.jobApplicationId.toLongOrNull() ?: 0L
             val amount = application.totalCost
@@ -73,6 +77,8 @@ fun JobApplicationsScreen(
 private fun JobApplicationsScreenContent(
     state: JobApplicationsState,
     onNavigateBack: () -> Unit = {},
+    onSelectApplication: (JobApplication) -> Unit = {},
+    onDismissApplicationDetail: () -> Unit = {},
     onAcceptApplication: (JobApplication) -> Unit = {}
 ) {
     val jobApplications = state.jobApplications
@@ -102,7 +108,7 @@ private fun JobApplicationsScreenContent(
                 )
             )
         },
-        containerColor = Color(0xFFF8FAFC)
+        containerColor = MaterialTheme.colorScheme.background
     ) { paddingValues ->
         Box(
             modifier = Modifier
@@ -141,13 +147,13 @@ private fun JobApplicationsScreenContent(
                             text = "Aún no tienes postulaciones",
                             fontWeight = FontWeight.Bold,
                             fontSize = 18.sp,
-                            color = Color(0xFF1E293B)
+                            color = MaterialTheme.colorScheme.onBackground
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = "Los trabajadores cercanos notificados están revisando tu oferta. Las propuestas aparecerán aquí.",
                             fontSize = 14.sp,
-                            color = Color.Gray,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
                         )
                     }
@@ -162,7 +168,7 @@ private fun JobApplicationsScreenContent(
                             text = "Tienes ${jobApplications.size} propuesta(s) de trabajadores",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium,
-                            color = Color.Gray,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
                         )
                     }
@@ -172,6 +178,9 @@ private fun JobApplicationsScreenContent(
                         JobApplicationItem(
                             jobApplication = application,
                             isAssigned = isAssigned,
+                            onClick = {
+                                onSelectApplication(application)
+                            },
                             onAccept = {
                                 onAcceptApplication(application)
                             }
@@ -179,6 +188,22 @@ private fun JobApplicationsScreenContent(
                     }
                 }
             }
+        }
+    }
+
+    state.selectedApplication?.let { selectedApp ->
+        val appId = selectedApp.jobApplicationId.toLongOrNull() ?: -1L
+        val isAssigned = state.existingContractApplicationIds.contains(appId)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            JobApplicationDetailDialog(
+                application = selectedApp,
+                jobOffer = state.jobOffer,
+                isAssigned = isAssigned,
+                reviews = state.workerReviews,
+                isLoadingReviews = state.isLoadingReviews,
+                onAccept = { onAcceptApplication(selectedApp) },
+                onDismiss = onDismissApplicationDetail
+            )
         }
     }
 }

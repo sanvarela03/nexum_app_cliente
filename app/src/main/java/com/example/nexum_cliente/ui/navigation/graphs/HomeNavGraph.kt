@@ -39,14 +39,35 @@ fun NavGraphBuilder.homeGraph(
     homeViewModel: HomeViewModel,
     currentUserId: Long? = null
 ) {
+    val navigateBackSafely: () -> Unit = {
+        if (!navController.popBackStack()) {
+            navController.navigate(HomeRoutes.CategoriesScreen) {
+                popUpTo(Graph.Home) { inclusive = false }
+                launchSingleTop = true
+            }
+        }
+    }
+
     navigation<Graph.Home>(startDestination = HomeRoutes.CategoriesScreen) {
         composable<HomeRoutes.CategoriesScreen> {
             CategoriesScreen(navController = navController)
         }
-        composable<HomeRoutes.RequestsScreen> {
+        composable<HomeRoutes.RequestsScreen> { backStackEntry ->
+            val args = backStackEntry.toRoute<HomeRoutes.RequestsScreen>()
             RequestsScreen(
+                initialTab = args.initialTab,
                 navigateToTracking = { offerId ->
                     navController.navigate(JobOfferRoutes.TrackingScreen(offerId))
+                },
+                onOpenChat = { workerUserId, workerRole ->
+                    navController.navigate(
+                        HomeRoutes.ChatScreen(
+                            conversationId = "new",
+                            receiverId = workerUserId,
+                            receiverRole = workerRole,
+                            currentUserId = currentUserId.toString()
+                        )
+                    )
                 }
             )
         }
@@ -63,17 +84,20 @@ fun NavGraphBuilder.homeGraph(
         }
         composable<DrawerRoutes.ProfileScreen> {
             ProfileScreen(
-                homeViewModel = homeViewModel
+                homeViewModel = homeViewModel,
+                onNavigateBack = navigateBackSafely
             )
         }
 
         composable<DrawerRoutes.SettingsScreen> {
-            SettingsScreen()
+            SettingsScreen(
+                onNavigateBack = navigateBackSafely
+            )
         }
 
         composable<DrawerRoutes.SafetyScreen> {
             MercadoPagoCheckout(
-                onCancel = {}
+                onCancel = navigateBackSafely
             )
         }
 
@@ -89,14 +113,15 @@ fun NavGraphBuilder.homeGraph(
                         )
                     )
                 },
-                onNavigateBack = { navController.navigateUp() }
+                onNavigateBack = navigateBackSafely
             )
         }
 
 
         composable<DrawerRoutes.PlaygroundScreen> {
             PlaygroundScreen(
-                onNavigateTo = { route -> navController.navigate(route) }
+                onNavigateTo = { route -> navController.navigate(route) },
+                onNavigateBack = navigateBackSafely
             )
         }
 
@@ -166,6 +191,12 @@ fun NavGraphBuilder.homeGraph(
                     ) {
                         launchSingleTop = true
                     }
+                },
+                onNavigateToContracts = {
+                    navController.navigate(HomeRoutes.RequestsScreen(initialTab = 1)) {
+                        popUpTo(HomeRoutes.CategoriesScreen) { inclusive = false }
+                        launchSingleTop = true
+                    }
                 }
             )
         }
@@ -193,7 +224,7 @@ fun NavGraphBuilder.homeGraph(
                 agreedAmount = args.agreedAmount,
                 onCancel = { navController.navigateUp() },
                 onContractCreated = { contractId ->
-                    navController.navigate(DrawerRoutes.ContractsScreen) {
+                    navController.navigate(HomeRoutes.RequestsScreen(initialTab = 1)) {
                         popUpTo(HomeRoutes.CategoriesScreen) { inclusive = false }
                         launchSingleTop = true
                     }

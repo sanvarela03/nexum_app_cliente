@@ -57,12 +57,4 @@ enum class DrawerNavigation(
         selectedIcon = Icons.Filled.Science,
         unselectedIcon = Icons.Outlined.Science,
     ),
-    CONTRACTS(
-        title = "Mis Citas y Contratos",
-        description = "Gestiona tus citas y códigos de llegada",
-        route = DrawerRoutes.ContractsScreen,
-        icon = Icons.Outlined.Settings,
-        selectedIcon = Icons.Filled.Settings,
-        unselectedIcon = Icons.Outlined.Settings,
-    ),
 }

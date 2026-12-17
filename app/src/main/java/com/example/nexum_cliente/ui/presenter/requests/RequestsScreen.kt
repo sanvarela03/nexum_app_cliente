@@ -40,10 +40,15 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -56,11 +61,11 @@ import com.example.nexum_cliente.common.formatToReadableDate
 import com.example.nexum_cliente.common.toLocalDateTime
 import com.example.nexum_cliente.domain.model.JobOffer
 import com.example.nexum_cliente.ui.components.Stepper
+import com.example.nexum_cliente.ui.presenter.contracts.ContractsContent
+import com.example.nexum_cliente.ui.presenter.contracts.ContractsViewModel
 import com.example.nexum_cliente.ui.theme.Nexum_clienteTheme
 import com.example.nexum_cliente.ui.theme.jobOfferCardBackground
 import com.example.nexum_cliente.ui.theme.stepperColors
-import com.example.nexum_cliente.ui.components.Stepper
-import com.example.nexum_cliente.ui.theme.Nexum_clienteTheme
 import com.google.accompanist.swiperefresh.SwipeRefresh
 import com.google.accompanist.swiperefresh.SwipeRefreshIndicator
 import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
@@ -75,17 +80,97 @@ import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun RequestsScreen(
+    initialTab: Int = 0,
     viewModel: RequestsViewModel = hiltViewModel(),
-    navigateToTracking: (String) -> Unit = {}
+    contractsViewModel: ContractsViewModel = hiltViewModel(),
+    navigateToTracking: (String) -> Unit = {},
+    onOpenChat: (workerUserId: String, workerRole: String) -> Unit = { _, _ -> }
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val contractsCount = contractsViewModel.state.contracts.size
+    var selectedTab by rememberSaveable(initialTab) { mutableIntStateOf(initialTab.coerceIn(0, 1)) }
 
-    RequestsScreenContent(
-        state = state,
-        onRefresh = { viewModel.onEvent(RequestsEvent.Refresh(true)) },
-        onSortChange = { viewModel.onEvent(RequestsEvent.ChangeSortType(it)) },
-        onNavigateToTracking = navigateToTracking
-    )
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
+        RequestsSegmentedTabs(
+            selectedTab = selectedTab,
+            publishedCount = state.jobOffers.size,
+            contractsCount = contractsCount,
+            onSelectTab = { selectedTab = it }
+        )
+
+        if (selectedTab == 0) {
+            RequestsScreenContent(
+                state = state,
+                onRefresh = { viewModel.onEvent(RequestsEvent.Refresh(true)) },
+                onSortChange = { viewModel.onEvent(RequestsEvent.ChangeSortType(it)) },
+                onNavigateToTracking = navigateToTracking
+            )
+        } else {
+            ContractsContent(
+                viewModel = contractsViewModel,
+                onOpenChat = onOpenChat,
+                showHeader = false
+            )
+        }
+    }
+}
+
+@Composable
+private fun RequestsSegmentedTabs(
+    selectedTab: Int,
+    publishedCount: Int,
+    contractsCount: Int,
+    onSelectTab: (Int) -> Unit
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        shape = RoundedCornerShape(12.dp),
+        color = colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, colorScheme.outlineVariant.copy(alpha = 0.6f))
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            val tabs = listOf(
+                0 to "Publicadas ($publishedCount)",
+                1 to "Mis Citas ($contractsCount)"
+            )
+            tabs.forEach { (index, label) ->
+                val isSelected = selectedTab == index
+                Surface(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(9.dp))
+                        .clickable { onSelectTab(index) },
+                    shape = RoundedCornerShape(9.dp),
+                    color = if (isSelected) colorScheme.primary else Color.Transparent
+                ) {
+                    Text(
+                        text = label,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 10.dp, horizontal = 8.dp),
+                        textAlign = TextAlign.Center,
+                        fontSize = 13.sp,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                        color = if (isSelected) colorScheme.onPrimary else colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        }
+    }
 }
 
 @RequiresApi(Build.VERSION_CODES.O)

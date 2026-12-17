@@ -21,6 +21,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.EditCalendar
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -68,6 +70,7 @@ fun JobOfferTrackingScreen(
     jobOfferId: String,
     onNavigateBack: () -> Unit,
     onNavigateToCheckout: (jobApplicationId: Long, agreedAmount: Double) -> Unit = { _, _ -> },
+    onNavigateToContracts: () -> Unit = {},
     viewModel: JobOfferTrackingViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -76,6 +79,7 @@ fun JobOfferTrackingScreen(
         state = state,
         onNavigateBack = onNavigateBack,
         onNavigateToCheckout = onNavigateToCheckout,
+        onNavigateToContracts = onNavigateToContracts,
         onRefresh = { viewModel.onEvent(JobOfferTrackingEvent.Refresh) },
         onSelectApplication = { application: JobApplication ->
             viewModel.onEvent(JobOfferTrackingEvent.SelectApplication(application))
@@ -92,6 +96,7 @@ private fun JobOfferTrackingScreenContent(
     state: JobOfferTrackingState,
     onNavigateBack: () -> Unit,
     onNavigateToCheckout: (jobApplicationId: Long, agreedAmount: Double) -> Unit,
+    onNavigateToContracts: () -> Unit = {},
     onRefresh: () -> Unit = { },
     onSelectApplication: (JobApplication) -> Unit = {},
     onDismissApplication: () -> Unit = {},
@@ -215,11 +220,27 @@ private fun JobOfferTrackingScreenContent(
                                     )
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(
-                                        text = "Has seleccionado una propuesta para este servicio. El trabajo se encuentra asignado y en proceso.",
+                                        text = "Has seleccionado una propuesta para este servicio. Gestiona el PIN presencial, el chat, el pago y la calificación en Mis Citas.",
                                         fontSize = 14.sp,
-                                        color = Color.Gray,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         textAlign = TextAlign.Center
                                     )
+                                    Spacer(modifier = Modifier.height(12.dp))
+                                    Button(
+                                        onClick = onNavigateToContracts,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        shape = RoundedCornerShape(12.dp),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = Color(0xFF009963),
+                                            contentColor = Color.White
+                                        )
+                                    ) {
+                                        Text(
+                                            text = "Ir a Mis Citas y Gestionar →",
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 14.sp
+                                        )
+                                    }
                                 }
                                 state.applications.isNotEmpty() -> {
                                     Text(

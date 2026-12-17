@@ -13,7 +13,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 sealed class HomeRoutes {
     @Serializable
-    object RequestsScreen : HomeRoutes()
+    data class RequestsScreen(val initialTab: Int = 0) : HomeRoutes()
 
     @Serializable
     object CategoriesScreen : HomeRoutes()

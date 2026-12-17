@@ -99,7 +99,10 @@ fun HomeScreen(
                 initialIntent.removeExtra("jobOfferId")
                 initialIntent.removeExtra("jobApplicationId")
             } else if (type == "WORK_COMPLETED" || type == "MEETING_VERIFIED" || type == "MEETING_SCHEDULED") {
-                homeNavController.navigate(DrawerRoutes.ContractsScreen)
+                homeNavController.navigate(HomeRoutes.RequestsScreen(initialTab = 1)) {
+                    popUpTo(HomeRoutes.CategoriesScreen) { inclusive = false }
+                    launchSingleTop = true
+                }
                 initialIntent.removeExtra("type")
                 initialIntent.removeExtra("contractId")
             }

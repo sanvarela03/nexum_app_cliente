@@ -1,5 +1,6 @@
 package com.example.nexum_cliente.ui.presenter.job_applications
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -34,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -95,14 +97,20 @@ fun JobApplicationItemContent(
         it.isNotBlank() && it != "NaN" && it != "null" && it.startsWith("http") && !it.contains("localhost") && !it.contains("127.0.0.1")
     }
 
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val accentGreen = if (isDark) Color(0xFF4ADE80) else Color(0xFF009963)
+    val assignedBg = if (isDark) Color(0xFF143520) else Color(0xFFE8F5E9)
+
     OutlinedCard(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp, vertical = 6.dp)
             .clickable { onClick() },
         colors = outlinedCardColors(
-            containerColor = Color.White
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            contentColor = MaterialTheme.colorScheme.onSurface
         ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         shape = RoundedCornerShape(12.dp)
     ) {
         Column(
@@ -130,7 +138,7 @@ fun JobApplicationItemContent(
                         text = jobApplication.workerName.ifEmpty { "Trabajador" },
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF1E293B)
+                        color = MaterialTheme.colorScheme.onSurface
                     )
 
                     Row(
@@ -153,14 +161,14 @@ fun JobApplicationItemContent(
                                     text = String.format(java.util.Locale.US, "%.1f (%d)", jobApplication.workerAverageRating, jobApplication.workerTotalReviews),
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = Color(0xFF1E293B)
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                             } else {
                                 Text(
                                     text = "Nuevo",
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Medium,
-                                    color = Color(0xFF64748B)
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
@@ -177,13 +185,13 @@ fun JobApplicationItemContent(
                                 Icon(
                                     Icons.Default.LocationOn,
                                     contentDescription = null,
-                                    tint = Color(0xFF009963),
+                                    tint = accentGreen,
                                     modifier = Modifier.size(14.dp)
                                 )
                                 Text(
                                     text = displayDistance,
                                     fontSize = 13.sp,
-                                    color = Color.Gray
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
@@ -197,14 +205,14 @@ fun JobApplicationItemContent(
                 Text(
                     text = displayDesc,
                     fontSize = 14.sp,
-                    color = Color(0xFF475569),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 19.sp,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
             }
 
-            HorizontalDivider(color = Color(0xFFF1F5F9))
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
 
             // Desglose de Costos
             Row(
@@ -216,13 +224,13 @@ fun JobApplicationItemContent(
                     Text(
                         text = "Mano de obra: $${String.format("%,.0f", jobApplication.laborCost)}",
                         fontSize = 12.sp,
-                        color = Color.Gray
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     if (jobApplication.materialsCost > 0) {
                         Text(
                             text = "Materiales: $${String.format("%,.0f", jobApplication.materialsCost)}",
                             fontSize = 12.sp,
-                            color = Color.Gray
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -231,13 +239,13 @@ fun JobApplicationItemContent(
                     Text(
                         text = "Total cotizado",
                         fontSize = 11.sp,
-                        color = Color.Gray
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
                         text = "$${String.format("%,.0f", jobApplication.totalCost)}",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF009963)
+                        color = accentGreen
                     )
                 }
             }
@@ -252,13 +260,13 @@ fun JobApplicationItemContent(
                     text = "Toca para ver detalles de la oferta y trabajador",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
-                    color = Color(0xFF009963)
+                    color = accentGreen
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                     contentDescription = null,
-                    tint = Color(0xFF009963),
+                    tint = accentGreen,
                     modifier = Modifier.size(13.dp)
                 )
             }
@@ -270,7 +278,7 @@ fun JobApplicationItemContent(
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(8.dp),
-                    color = Color(0xFFE8F5E9)
+                    color = assignedBg
                 ) {
                     Row(
                         modifier = Modifier
@@ -282,7 +290,7 @@ fun JobApplicationItemContent(
                         Icon(
                             imageVector = Icons.Default.CheckCircle,
                             contentDescription = null,
-                            tint = Color(0xFF009963),
+                            tint = accentGreen,
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
@@ -290,7 +298,7 @@ fun JobApplicationItemContent(
                             text = "Propuesta Asignada",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF009963)
+                            color = accentGreen
                         )
                     }
                 }

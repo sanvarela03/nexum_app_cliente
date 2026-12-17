@@ -20,12 +20,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -35,6 +37,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -143,25 +146,53 @@ fun MercadoPagoCheckout(
         )
     }
 
+    val colorScheme = MaterialTheme.colorScheme
+    val isDark = colorScheme.background.luminance() < 0.5f
+    val accentGreen = if (isDark) Color(0xFF4ADE80) else Color(0xFF00A650)
+    val greenSurfaceBg = if (isDark) Color(0xFF0D2818) else Color(0xFFE8F5E9)
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(colorScheme.background)
             .padding(horizontal = 24.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Stepper
-        Box(
+        // Barra superior con botón regresar + Stepper
+        Row(
             modifier = Modifier
-                .fillMaxWidth(0.8f)
-                .padding(vertical = 16.dp)
+                .fillMaxWidth()
+                .padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Stepper(
-                numberOfSteps = 4,
-                currentStep = 2,
-                selectedColor = Color(0xFF00A650), // Color verde aproximado al de MercadoPago/imagen
-                unSelectedColor = Color(0xFFE0E0E0)
-            )
+            IconButton(
+                onClick = {
+                    if (state.isPaymentOrContractDone) {
+                        onContractCreated(state.createdContract?.id ?: -1L)
+                    } else {
+                        onCancel()
+                    }
+                }
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Regresar",
+                    tint = colorScheme.onBackground
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 48.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Stepper(
+                    numberOfSteps = 4,
+                    currentStep = 2,
+                    selectedColor = if (isDark) Color(0xFF22C55E) else Color(0xFF00A650),
+                    unSelectedColor = colorScheme.surfaceVariant
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(32.dp))
@@ -171,7 +202,7 @@ fun MercadoPagoCheckout(
             text = "Tarifa de\nseguridad y\nconfianza",
             fontSize = 32.sp,
             fontWeight = FontWeight.Bold,
-            color = Color.Black,
+            color = colorScheme.onBackground,
             textAlign = TextAlign.Center,
             lineHeight = 36.sp
         )
@@ -182,7 +213,7 @@ fun MercadoPagoCheckout(
         Text(
             text = "Importe que asegura el cumplimiento de esta transacción y los intereses de Nexum.",
             fontSize = 14.sp,
-            color = Color.DarkGray,
+            color = colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(horizontal = 16.dp)
         )
@@ -198,13 +229,13 @@ fun MercadoPagoCheckout(
                 text = "Total: ",
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Normal,
-                color = Color.Black
+                color = colorScheme.onSurfaceVariant
             )
             Text(
                 text = "$ 8 700 COP",
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Medium,
-                color = Color.Black
+                color = colorScheme.onBackground
             )
         }
 
@@ -215,8 +246,8 @@ fun MercadoPagoCheckout(
                     .fillMaxWidth()
                     .padding(horizontal = 8.dp),
                 shape = RoundedCornerShape(12.dp),
-                color = Color(0xFFE8F5E9),
-                border = BorderStroke(1.dp, Color(0xFF00A650).copy(alpha = 0.5f))
+                color = greenSurfaceBg,
+                border = BorderStroke(1.dp, accentGreen.copy(alpha = 0.5f))
             ) {
                 Row(
                     modifier = Modifier.padding(16.dp),
@@ -225,7 +256,7 @@ fun MercadoPagoCheckout(
                     Icon(
                         imageVector = Icons.Default.CheckCircle,
                         contentDescription = null,
-                        tint = Color(0xFF00A650),
+                        tint = accentGreen,
                         modifier = Modifier.size(32.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
@@ -234,14 +265,14 @@ fun MercadoPagoCheckout(
                             text = "Propuesta Ya Contratada",
                             fontWeight = FontWeight.Bold,
                             fontSize = 15.sp,
-                            color = Color(0xFF1E293B)
+                            color = colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = state.createdContract?.id?.let { "Esta propuesta ya cuenta con el contrato formalizado #$it. No se requiere ningún pago adicional." }
                                 ?: "Esta propuesta ya ha sido formalizada en un contrato. No se requiere ningún pago adicional.",
                             fontSize = 12.sp,
-                            color = Color(0xFF475569),
+                            color = colorScheme.onSurfaceVariant,
                             lineHeight = 16.sp
                         )
                     }
@@ -255,7 +286,7 @@ fun MercadoPagoCheckout(
         Text(
             text = "Esta tarifa será devuelta cuando el trabajador y el cliente lleguen a un acuerdo de forma presencial.",
             fontSize = 12.sp,
-            color = Color.Gray,
+            color = colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(horizontal = 16.dp)
         )
@@ -264,7 +295,7 @@ fun MercadoPagoCheckout(
 
         // Error si hay
         state.error?.let {
-            Text(it, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
+            Text(it, color = colorScheme.error, textAlign = TextAlign.Center)
             Spacer(modifier = Modifier.height(8.dp))
         }
 
@@ -286,7 +317,7 @@ fun MercadoPagoCheckout(
             ) {
                 Text(
                     text = if (state.isPaymentOrContractDone) "Volver" else "Cancelar",
-                    color = Color.Gray,
+                    color = colorScheme.onSurfaceVariant,
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp
                 )
@@ -296,7 +327,8 @@ fun MercadoPagoCheckout(
                 Button(
                     onClick = { onContractCreated(state.createdContract?.id ?: -1L) },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF00A650)
+                        containerColor = Color(0xFF009963),
+                        contentColor = Color.White
                     ),
                     shape = RoundedCornerShape(4.dp),
                     modifier = Modifier
@@ -305,7 +337,6 @@ fun MercadoPagoCheckout(
                 ) {
                     Text(
                         text = "Ver Contrato",
-                        color = Color.White,
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp
                     )
@@ -315,7 +346,8 @@ fun MercadoPagoCheckout(
                     onClick = { },
                     enabled = false,
                     colors = ButtonDefaults.buttonColors(
-                        disabledContainerColor = Color.DarkGray
+                        disabledContainerColor = colorScheme.surfaceVariant,
+                        disabledContentColor = colorScheme.onSurfaceVariant
                     ),
                     shape = RoundedCornerShape(4.dp),
                     modifier = Modifier
@@ -324,13 +356,12 @@ fun MercadoPagoCheckout(
                 ) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(24.dp),
-                        color = Color.White,
+                        color = colorScheme.onSurfaceVariant,
                         strokeWidth = 2.dp
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "Formalizando...",
-                        color = Color.White,
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp
                     )
@@ -339,7 +370,8 @@ fun MercadoPagoCheckout(
                 Button(
                     onClick = { viewModel.createContract() },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF00A650)
+                        containerColor = Color(0xFF009963),
+                        contentColor = Color.White
                     ),
                     shape = RoundedCornerShape(4.dp),
                     modifier = Modifier
@@ -348,7 +380,6 @@ fun MercadoPagoCheckout(
                 ) {
                     Text(
                         text = "Formalizar Contrato",
-                        color = Color.White,
                         fontWeight = FontWeight.Bold,
                         fontSize = 15.sp
                     )
@@ -358,8 +389,10 @@ fun MercadoPagoCheckout(
                     onClick = { viewModel.createPreference() },
                     enabled = !state.isLoading && !state.isCheckingExistingContract,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color.Black,
-                        disabledContainerColor = Color.DarkGray
+                        containerColor = colorScheme.primary,
+                        contentColor = colorScheme.onPrimary,
+                        disabledContainerColor = colorScheme.surfaceVariant,
+                        disabledContentColor = colorScheme.onSurfaceVariant
                     ),
                     shape = RoundedCornerShape(4.dp),
                     modifier = Modifier
@@ -369,13 +402,12 @@ fun MercadoPagoCheckout(
                     if (state.isLoading || state.isCheckingExistingContract) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(24.dp),
-                            color = Color.White,
+                            color = colorScheme.onSurfaceVariant,
                             strokeWidth = 2.dp
                         )
                     } else {
                         Text(
                             text = "Proceder al pago",
-                            color = Color.White,
                             fontWeight = FontWeight.Bold,
                             fontSize = 16.sp
                         )

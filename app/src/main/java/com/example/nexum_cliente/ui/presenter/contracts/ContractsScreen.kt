@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.Chat
 import androidx.compose.material.icons.outlined.Pin
@@ -24,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
@@ -55,6 +57,21 @@ import java.util.Locale
 fun ContractsScreen(
     viewModel: ContractsViewModel = hiltViewModel(),
     onOpenChat: (workerUserId: String, workerRole: String) -> Unit = { _, _ -> },
+    onNavigateBack: () -> Unit = {}
+) {
+    ContractsContent(
+        viewModel = viewModel,
+        onOpenChat = onOpenChat,
+        showHeader = true,
+        onNavigateBack = onNavigateBack
+    )
+}
+
+@Composable
+fun ContractsContent(
+    viewModel: ContractsViewModel = hiltViewModel(),
+    onOpenChat: (workerUserId: String, workerRole: String) -> Unit = { _, _ -> },
+    showHeader: Boolean = false,
     onNavigateBack: () -> Unit = {}
 ) {
     val state = viewModel.state
@@ -119,59 +136,93 @@ fun ContractsScreen(
         )
     }
 
-    Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        containerColor = MaterialTheme.colorScheme.background
-    ) { paddingValues ->
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
-                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .padding(horizontal = 16.dp, vertical = if (showHeader) 8.dp else 4.dp)
         ) {
-            // Header
+            if (showHeader) {
+                // Header standalone
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    IconButton(onClick = onNavigateBack) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Regresar",
+                            tint = MaterialTheme.colorScheme.onBackground
+                        )
+                    }
+
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Mis Citas y Contratos",
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
+                        Text(
+                            text = "Genera códigos presenciales y califica servicios",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    IconButton(
+                        onClick = { viewModel.onEvent(ContractsEvent.RefreshContracts) },
+                        enabled = !state.isRefreshing
+                    ) {
+                        if (state.isRefreshing) {
+                            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                        } else {
+                            Icon(imageVector = Icons.Default.Refresh, contentDescription = "Refrescar")
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+
+            // Filter Chips + Refresh compacto cuando está embebido
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Mis Citas y Contratos",
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                    Text(
-                        text = "Genera códigos presenciales y califica servicios",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                Box(modifier = Modifier.weight(1f)) {
+                    FilterSection(
+                        selectedFilter = state.selectedFilter,
+                        onFilterSelected = { viewModel.onEvent(ContractsEvent.SelectFilter(it)) }
                     )
                 }
-
-                IconButton(
-                    onClick = { viewModel.onEvent(ContractsEvent.RefreshContracts) },
-                    enabled = !state.isRefreshing
-                ) {
-                    if (state.isRefreshing) {
-                        CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                    } else {
-                        Icon(imageVector = Icons.Default.Refresh, contentDescription = "Refrescar")
+                if (!showHeader) {
+                    IconButton(
+                        onClick = { viewModel.onEvent(ContractsEvent.RefreshContracts) },
+                        enabled = !state.isRefreshing,
+                        modifier = Modifier.size(36.dp)
+                    ) {
+                        if (state.isRefreshing) {
+                            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                        } else {
+                            Icon(
+                                imageVector = Icons.Default.Refresh,
+                                contentDescription = "Refrescar",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Filter Chips
-            FilterSection(
-                selectedFilter = state.selectedFilter,
-                onFilterSelected = { viewModel.onEvent(ContractsEvent.SelectFilter(it)) }
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             // Lista filtrada
             val filteredContracts = remember(state.contracts, state.selectedFilter) {
@@ -227,6 +278,11 @@ fun ContractsScreen(
                 }
             }
         }
+
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter)
+        )
     }
 }
 
@@ -413,9 +469,10 @@ private fun ClientContractCard(
                     }
                 }
                 "VERIFIED" -> {
+                    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
-                        color = Color(0xFFE8F5E9),
+                        color = if (isDark) Color(0xFF0D2818) else Color(0xFFE8F5E9),
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Row(
@@ -423,16 +480,22 @@ private fun ClientContractCard(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Icon(imageVector = Icons.Default.CheckCircle, contentDescription = null, tint = Color(0xFF2E7D32), modifier = Modifier.size(18.dp))
+                            Icon(
+                                imageVector = Icons.Default.CheckCircle,
+                                contentDescription = null,
+                                tint = if (isDark) Color(0xFF4ADE80) else Color(0xFF2E7D32),
+                                modifier = Modifier.size(18.dp)
+                            )
                             Text(
                                 text = "Encuentro presencial verificado. El trabajador está preparando la factura final con la mano de obra acordada.",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color(0xFF2E7D32)
+                                color = if (isDark) Color(0xFFDCFCE7) else Color(0xFF2E7D32)
                             )
                         }
                     }
                 }
                 "INVOICED" -> {
+                    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
                     val laborCost = contract.agreedAmount
                     Column(
                         modifier = Modifier.fillMaxWidth(),
@@ -440,9 +503,9 @@ private fun ClientContractCard(
                     ) {
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
-                            color = Color(0xFFFFF3E0),
+                            color = if (isDark) Color(0xFF2C1A0B) else Color(0xFFFFF3E0),
                             shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(1.dp, Color(0xFFFFB74D))
+                            border = BorderStroke(1.dp, if (isDark) Color(0xFF9A5B13) else Color(0xFFFFB74D))
                         ) {
                             Column(
                                 modifier = Modifier.padding(12.dp),
@@ -455,20 +518,20 @@ private fun ClientContractCard(
                                     Icon(
                                         imageVector = Icons.Default.ReceiptLong,
                                         contentDescription = null,
-                                        tint = Color(0xFFE65100),
+                                        tint = if (isDark) Color(0xFFFFB74D) else Color(0xFFE65100),
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Text(
                                         text = "Factura de Mano de Obra: ${currencyFormat.format(laborCost)}",
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 13.sp,
-                                        color = Color(0xFFE65100)
+                                        color = if (isDark) Color(0xFFFFCC80) else Color(0xFFE65100)
                                     )
                                 }
                                 Text(
                                     text = "El trabajador emitió la cuenta de cobro. Tu pago quedará protegido en custodia (escrow) y solo se liberará al calificar el trabajo completado.",
                                     fontSize = 11.sp,
-                                    color = Color(0xFF8D6E63)
+                                    color = if (isDark) Color(0xFFD7CCC8) else Color(0xFF8D6E63)
                                 )
                             }
                         }
@@ -477,7 +540,10 @@ private fun ClientContractCard(
                             onClick = onPayLaborClick,
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(10.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE65100))
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFFE65100),
+                                contentColor = Color.White
+                            )
                         ) {
                             Icon(imageVector = Icons.Default.Payment, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
@@ -486,9 +552,10 @@ private fun ClientContractCard(
                     }
                 }
                 "ACTIVE" -> {
+                    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
-                        color = Color(0xFFE0F2F1),
+                        color = if (isDark) Color(0xFF0A2926) else Color(0xFFE0F2F1),
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Row(
@@ -496,26 +563,32 @@ private fun ClientContractCard(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Icon(imageVector = Icons.Default.Shield, contentDescription = null, tint = Color(0xFF00695C), modifier = Modifier.size(18.dp))
+                            Icon(
+                                imageVector = Icons.Default.Shield,
+                                contentDescription = null,
+                                tint = if (isDark) Color(0xFF4DB6AC) else Color(0xFF00695C),
+                                modifier = Modifier.size(18.dp)
+                            )
                             Text(
                                 text = "Pago en garantía (Escrow) confirmado. El trabajador está realizando las labores.",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color(0xFF00695C)
+                                color = if (isDark) Color(0xFFB2DFDB) else Color(0xFF00695C)
                             )
                         }
                     }
                 }
                 "COMPLETED_BY_WORKER" -> {
+                    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
-                            color = Color(0xFFEDE7F6),
+                            color = if (isDark) Color(0xFF211433) else Color(0xFFEDE7F6),
                             shape = RoundedCornerShape(8.dp)
                         ) {
                             Text(
                                 text = "🎉 ¡El trabajador marcó el trabajo como terminado! Por favor califica su atención para finalizar el contrato.",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color(0xFF512DA8),
+                                color = if (isDark) Color(0xFFD1C4E9) else Color(0xFF512DA8),
                                 modifier = Modifier.padding(10.dp)
                             )
                         }
@@ -524,7 +597,10 @@ private fun ClientContractCard(
                             onClick = onReviewClick,
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(10.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF673AB7))
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF673AB7),
+                                contentColor = Color.White
+                            )
                         ) {
                             Icon(imageVector = Icons.Outlined.Star, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
@@ -533,15 +609,16 @@ private fun ClientContractCard(
                     }
                 }
                 "COMPLETED" -> {
+                    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
-                        color = Color(0xFFE8F5E9),
+                        color = if (isDark) Color(0xFF0D2818) else Color(0xFFE8F5E9),
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Text(
                             text = "✅ Contrato completado y calificado satisfactoriamente.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = Color(0xFF2E7D32),
+                            color = if (isDark) Color(0xFF86EFAC) else Color(0xFF2E7D32),
                             textAlign = TextAlign.Center,
                             modifier = Modifier.padding(10.dp)
                         )
@@ -554,16 +631,53 @@ private fun ClientContractCard(
 
 @Composable
 private fun ClientStatusChip(status: String) {
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val (label, bg, text) = when (status) {
-        "CREATED" -> Triple("Formalizado", Color(0xFFFFF8E1), Color(0xFFF57F17))
-        "MEETING_SCHEDULED" -> Triple("Cita Programada", Color(0xFFE3F2FD), Color(0xFF1565C0))
-        "VERIFIED" -> Triple("Verificado", Color(0xFFE8F5E9), Color(0xFF2E7D32))
-        "INVOICED" -> Triple("Pago Pendiente", Color(0xFFFFF3E0), Color(0xFFE65100))
-        "ACTIVE" -> Triple("En Ejecución", Color(0xFFE0F2F1), Color(0xFF00695C))
-        "COMPLETED_BY_WORKER" -> Triple("Por Calificar", Color(0xFFEDE7F6), Color(0xFF512DA8))
-        "COMPLETED" -> Triple("Completado", Color(0xFFE8F5E9), Color(0xFF2E7D32))
-        "DISPUTED" -> Triple("En Disputa", Color(0xFFFFEBEE), Color(0xFFC62828))
-        else -> Triple(status, Color.LightGray.copy(alpha = 0.3f), Color.DarkGray)
+        "CREATED" -> Triple(
+            "Formalizado",
+            if (isDark) Color(0xFF2E230B) else Color(0xFFFFF8E1),
+            if (isDark) Color(0xFFFCD34D) else Color(0xFFF57F17)
+        )
+        "MEETING_SCHEDULED" -> Triple(
+            "Cita Programada",
+            if (isDark) Color(0xFF0E233A) else Color(0xFFE3F2FD),
+            if (isDark) Color(0xFF60A5FA) else Color(0xFF1565C0)
+        )
+        "VERIFIED" -> Triple(
+            "Verificado",
+            if (isDark) Color(0xFF0D2818) else Color(0xFFE8F5E9),
+            if (isDark) Color(0xFF4ADE80) else Color(0xFF2E7D32)
+        )
+        "INVOICED" -> Triple(
+            "Pago Pendiente",
+            if (isDark) Color(0xFF2C1A0B) else Color(0xFFFFF3E0),
+            if (isDark) Color(0xFFFFB74D) else Color(0xFFE65100)
+        )
+        "ACTIVE" -> Triple(
+            "En Ejecución",
+            if (isDark) Color(0xFF0A2926) else Color(0xFFE0F2F1),
+            if (isDark) Color(0xFF4DB6AC) else Color(0xFF00695C)
+        )
+        "COMPLETED_BY_WORKER" -> Triple(
+            "Por Calificar",
+            if (isDark) Color(0xFF211433) else Color(0xFFEDE7F6),
+            if (isDark) Color(0xFFC4B5FD) else Color(0xFF512DA8)
+        )
+        "COMPLETED" -> Triple(
+            "Completado",
+            if (isDark) Color(0xFF0D2818) else Color(0xFFE8F5E9),
+            if (isDark) Color(0xFF4ADE80) else Color(0xFF2E7D32)
+        )
+        "DISPUTED" -> Triple(
+            "En Disputa",
+            if (isDark) Color(0xFF2D1215) else Color(0xFFFFEBEE),
+            if (isDark) Color(0xFFF87171) else Color(0xFFC62828)
+        )
+        else -> Triple(
+            status,
+            MaterialTheme.colorScheme.surfaceVariant,
+            MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 
     Surface(

@@ -4,8 +4,12 @@ import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.nexum_cliente.data.global_payload.res.ApiResponse
+import com.example.nexum_cliente.domain.model.JobApplication
 import com.example.nexum_cliente.domain.use_cases.contract.ContractUseCases
 import com.example.nexum_cliente.domain.use_cases.job_application.JobApplicationUseCases
+import com.example.nexum_cliente.domain.use_cases.job_offer.JobOfferUseCases
+import com.example.nexum_cliente.domain.use_cases.review.ReviewUseCases
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,6 +30,8 @@ import javax.inject.Inject
 class JobApplicationsViewModel @Inject constructor(
     private val useCases: JobApplicationUseCases,
     private val contractUseCases: ContractUseCases,
+    private val jobOfferUseCases: JobOfferUseCases,
+    private val reviewUseCases: ReviewUseCases,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
     private val jobOfferId: String? = savedStateHandle.get<String>("jobOfferId")
@@ -36,10 +42,74 @@ class JobApplicationsViewModel @Inject constructor(
     init {
         checkExistingContracts()
         if (jobOfferId != null) {
+            loadJobOffer(jobOfferId)
             observeJobApplications(jobOfferId)
             fetchJobApplicationsFromRemote(jobOfferId)
         } else {
             _state.update { it.copy(error = "ID de oferta inválido") }
+        }
+    }
+
+    private fun loadJobOffer(identifier: String) {
+        viewModelScope.launch {
+            val localOffer = runCatching { jobOfferUseCases.getJobOfferByUuid(identifier) }.getOrNull()
+            if (localOffer != null) {
+                _state.update { it.copy(jobOffer = localOffer) }
+            }
+            jobOfferUseCases.observeJobOffers()
+                .catch { /* ignore */ }
+                .collect { offers ->
+                    val offer = offers.find { it.uuid == identifier || it.id.toString() == identifier }
+                    if (offer != null) {
+                        _state.update { it.copy(jobOffer = offer) }
+                    }
+                }
+        }
+    }
+
+    fun onSelectApplication(application: JobApplication) {
+        _state.update {
+            it.copy(
+                selectedApplication = application,
+                workerReviews = emptyList(),
+                isLoadingReviews = application.workerUserId != null
+            )
+        }
+        val workerUserId = application.workerUserId ?: return
+        viewModelScope.launch {
+            reviewUseCases.getReviewsForUser(workerUserId)
+                .catch {
+                    _state.update { it.copy(isLoadingReviews = false) }
+                }
+                .collect { response ->
+                    when (response) {
+                        is ApiResponse.Success -> {
+                            _state.update {
+                                it.copy(
+                                    workerReviews = response.data.content,
+                                    isLoadingReviews = false
+                                )
+                            }
+                        }
+                        is ApiResponse.Error,
+                        is ApiResponse.Failure -> {
+                            _state.update { it.copy(isLoadingReviews = false) }
+                        }
+                        ApiResponse.Loading -> {
+                            _state.update { it.copy(isLoadingReviews = true) }
+                        }
+                    }
+                }
+        }
+    }
+
+    fun onDismissApplicationDetail() {
+        _state.update {
+            it.copy(
+                selectedApplication = null,
+                workerReviews = emptyList(),
+                isLoadingReviews = false
+            )
         }
     }
 

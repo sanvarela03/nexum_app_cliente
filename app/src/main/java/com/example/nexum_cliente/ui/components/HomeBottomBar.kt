@@ -1,6 +1,8 @@
 package com.example.nexum_cliente.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
@@ -15,6 +17,8 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -30,10 +34,15 @@ fun HomeBottomBar(
     currentDestination: NavDestination?,
     navigateTo: (HomeRoutes) -> Unit
 ) {
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val barColor = if (isDark) Color.Black else MaterialTheme.colorScheme.surface
+
     NavigationBar(
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = barColor,
         contentColor = MaterialTheme.colorScheme.onSurface,
+        tonalElevation = 0.dp,
         modifier = Modifier
+            .background(barColor)
             // Cambiado de safeDrawing a navigationBars para que NO suba con el teclado
             .windowInsetsPadding(
                 WindowInsets.navigationBars.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)

@@ -41,7 +41,7 @@ enum class BottomNavigation(
     REQUESTS(
         title = "Solicitudes",
         description = "Home",
-        route = HomeRoutes.RequestsScreen,
+        route = HomeRoutes.RequestsScreen(),
         icon = Icons.AutoMirrored.Default.FactCheck,
         selectedIcon = Icons.AutoMirrored.Filled.FactCheck,
         unselectedIcon = Icons.AutoMirrored.Outlined.FactCheck
